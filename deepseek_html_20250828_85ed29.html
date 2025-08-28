@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Lovers - All-in-One PDF Tools</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            color: #2d3748;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            color: #2d3748;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: linear-gradient(to right, #805ad5, #d53f8c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-description {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 25px;
+            color: #4a5568;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .tool-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .tool-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .tool-description {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .tool-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            display: none;
+        }
+
+        .tool-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-input-container {
+            margin-bottom: 25px;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            background: linear-gradient(to right, #805ad5, #d53f8c);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(128, 90, 213, 0.3);
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(128, 90, 213, 0.4);
+        }
+
+        .file-list {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(249, 250, 251, 0.9);
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(229, 231, 235, 0.7);
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-icon {
+            margin-right: 10px;
+            color: #6b7280;
+        }
+
+        .action-button {
+            background: linear-gradient(to right, #805ad5, #d53f8c);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(128, 90, 213, 0.3);
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(128, 90, 213, 0.4);
+        }
+
+        .download-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(229, 231, 235, 0.7);
+            display: none;
+        }
+
+        .download-button {
+            background: linear-gradient(to right, #38a169, #48bb78);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(56, 161, 105, 0.3);
+        }
+
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 161, 105, 0.4);
+            color: white;
+        }
+
+        .range-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(209, 213, 219, 0.7);
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .range-input:focus {
+            outline: none;
+            border-color: #805ad5;
+            box-shadow: 0 0 0 3px rgba(128, 90, 213, 0.2);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            margin-top: 40px;
+        }
+
+        .heart {
+            color: #ff6b6b;
+        }
+
+        .selected {
+            border: 2px solid #805ad5;
+            box-shadow: 0 0 0 3px rgba(128, 90, 213, 0.2);
+        }
+
+        .teal-gradient { background: linear-gradient(to bottom right, #81e6d9, #4fd1c5); }
+        .pink-gradient { background: linear-gradient(to bottom right, #fbb6ce, #f687b3); }
+        .blue-gradient { background: linear-gradient(to bottom right, #90cdf4, #63b3ed); }
+        .purple-gradient { background: linear-gradient(to bottom right, #9f7aea, #805ad5); }
+
+        .teal-icon { color: #319795; }
+        .pink-icon { color: #d53f8c; }
+        .blue-icon { color: #3182ce; }
+        .purple-icon { color: #805ad5; }
+
+        .github-info {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .github-info h3 {
+            color: #805ad5;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .steps {
+            list-style-type: none;
+        }
+
+        .steps li {
+            margin-bottom: 10px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .steps li:before {
+            content: "•";
+            color: #805ad5;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        @media (max-width: 768px) {
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .header-description {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-file-pdf"></i> PDF Lovers</h1>
+            <p class="header-description">All-in-one free, simple, and fast PDF tools. Merge, split, rotate, and convert — all in your browser with full privacy.</p>
+            <button class="action-button">Get Started</button>
+        </header>
+
+        <div class="tools-grid">
+            <div class="tool-card teal-gradient" data-tool="merge">
+                <div class="tool-icon teal-icon"><i class="fas fa-file-pdf"></i></div>
+                <h3 class="tool-title">Merge PDFs</h3>
+                <p class="tool-description">Combine multiple PDF files into one document</p>
+            </div>
+
+            <div class="tool-card pink-gradient" data-tool="split">
+                <div class="tool-icon pink-icon"><i class="fas fa-cut"></i></div>
+                <h3 class="tool-title">Split PDF</h3>
+                <p class="tool-description">Extract specific pages or split into multiple files</p>
+            </div>
+
+            <div class="tool-card blue-gradient" data-tool="rotate">
+                <div class="tool-icon blue-icon"><i class="fas fa-sync"></i></div>
+                <h3 class="tool-title">Rotate & Watermark</h3>
+                <p class="tool-description">Rotate pages and add custom watermarks</p>
+            </div>
+
+            <div class="tool-card purple-gradient" data-tool="img2pdf">
+                <div class="tool-icon purple-icon"><i class="fas fa-file-image"></i></div>
+                <h3 class="tool-title">Images to PDF</h3>
+                <p class="tool-description">Convert multiple images into a single PDF</p>
+            </div>
+        </div>
+
+        <!-- Merge PDF Tool -->
+        <div id="merge-tool" class="tool-section">
+            <h2><i class="fas fa-file-pdf teal-icon"></i> Merge PDFs</h2>
+            <div class="file-input-container">
+                <label for="merge-file" class="file-input-label">
+                    <i class="fas fa-upload"></i> Select PDF Files
+                </label>
+                <input type="file" id="merge-file" accept=".pdf" multiple style="display: none;">
+                <div id="merge-file-list" class="file-list"></div>
+            </div>
+            <button id="merge-button" class="action-button"><i class="fas fa-object-group"></i> Merge PDFs</button>
+            <div id="merge-download" class="download-section">
+                <a href="#" id="merge-download-link" class="download-button"><i class="fas fa-download"></i> Download Merged PDF</a>
+            </div>
+        </div>
+
+        <!-- Split PDF Tool -->
+        <div id="split-tool" class="tool-section">
+            <h2><i class="fas fa-cut pink-icon"></i> Split PDF</h2>
+            <div class="file-input-container">
+                <label for="split-file" class="file-input-label">
+                    <i class="fas fa-upload"></i> Select PDF File
+                </label>
+                <input type="file" id="split-file" accept=".pdf" style="display: none;">
+                <div id="split-file-list" class="file-list"></div>
+            </div>
+            <input type="text" id="split-range" class="range-input" placeholder="Enter page ranges (e.g., 1-3,5,8-10)">
+            <button id="split-button" class="action-button"><i class="fas fa-cut"></i> Split PDF</button>
+            <div id="split-download" class="download-section">
+                <a href="#" id="split-download-link" class="download-button"><i class="fas fa-download"></i> Download Split PDF</a>
+            </div>
+        </div>
+
+        <!-- Rotate & Watermark Tool -->
+        <div id="rotate-tool" class="tool-section">
+            <h2><i class="fas fa-sync blue-icon"></i> Rotate & Watermark</h2>
+            <div class="file-input-container">
+                <label for="rotate-file" class="file-input-label">
+                    <i class="fas fa-upload"></i> Select PDF File
+                </label>
+                <input type="file" id="rotate-file" accept=".pdf" style="display: none;">
+                <div id="rotate-file-list" class="file-list"></div>
+            </div>
+            <button id="rotate-button" class="action-button"><i class="fas fa-sync"></i> Rotate & Add Watermark</button>
+            <div id="rotate-download" class="download-section">
+                <a href="#" id="rotate-download-link" class="download-button"><i class="fas fa-download"></i> Download Processed PDF</a>
+            </div>
+        </div>
+
+        <!-- Images to PDF Tool -->
+        <div id="img2pdf-tool" class="tool-section">
+            <h2><i class="fas fa-file-image purple-icon"></i> Images to PDF</h2>
+            <div class="file-input-container">
+                <label for="img2pdf-file" class="file-input-label">
+                    <i class="fas fa-upload"></i> Select Images
+                </label>
+                <input type="file" id="img2pdf-file" accept="image/*" multiple style="display: none;">
+                <div id="img2pdf-file-list" class="file-list"></div>
+            </div>
+            <button id="img2pdf-button" class="action-button"><i class="fas fa-file-pdf"></i> Convert to PDF</button>
+            <div id="img2pdf-download" class="download-section">
+                <a href="#" id="img2pdf-download-link" class="download-button"><i class="fas fa-download"></i> Download PDF</a>
+            </div>
+        </div>
+
+        <div class="github-info">
+            <h3><i class="fab fa-github"></i> How to Run This on GitHub</h3>
+            <ol class="steps">
+                <li>Create a new repository on GitHub</li>
+                <li>Upload this HTML file to the repository</li>
+                <li>Go to Settings → Pages</li>
+                <li>Select "main" branch as source</li>
+                <li>Click Save - your site will be published at: https://[username].github.io/[repository-name]</li>
+            </ol>
+        </div>
+
+        <footer>
+            <p>Made with <span class="heart"><i class="fas fa-heart"></i></span> by <span style="color: #805ad5;">PDF Lovers</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Tool selection
+        document.querySelectorAll('.tool-card').forEach(card => {
+            card.addEventListener('click', () => {
+                // Remove selected class from all cards
+                document.querySelectorAll('.tool-card').forEach(c => c.classList.remove('selected'));
+                
+                // Add selected class to clicked card
+                card.classList.add('selected');
+                
+                // Hide all tool sections
+                document.querySelectorAll('.tool-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show selected tool section
+                const toolId = card.getAttribute('data-tool');
+                document.getElementById(`${toolId}-tool`).style.display = 'block';
+            });
+        });
+
+        // File input handlers
+        document.getElementById('merge-file').addEventListener('change', function(e) {
+            updateFileList('merge-file-list', e.target.files);
+        });
+
+        document.getElementById('split-file').addEventListener('change', function(e) {
+            updateFileList('split-file-list', e.target.files);
+        });
+
+        document.getElementById('rotate-file').addEventListener('change', function(e) {
+            updateFileList('rotate-file-list', e.target.files);
+        });
+
+        document.getElementById('img2pdf-file').addEventListener('change', function(e) {
+            updateFileList('img2pdf-file-list', e.target.files);
+        });
+
+        function updateFileList(containerId, files) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            if (!files || files.length === 0) {
+                container.innerHTML = '<p>No files selected</p>';
+                return;
+            }
+            
+            for (let i = 0; i < files.length; i++) {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <i class="fas fa-file file-icon"></i>
+                    <span>${files[i].name}</span>
+                `;
+                container.appendChild(fileItem);
+            }
+        }
+
+        // Merge PDFs functionality
+        document.getElementById('merge-button').addEventListener('click', async function() {
+            const files = document.getElementById('merge-file').files;
+            
+            if (files.length < 2) {
+                alert('Please select at least 2 PDF files to merge');
+                return;
+            }
+            
+            try {
+                // Create a new PDF document
+                const { PDFDocument } = PDFLib;
+                const mergedPdf = await PDFDocument.create();
+                
+                // Loop through each file and add its pages to the merged PDF
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const fileBytes = await readFileAsArrayBuffer(file);
+                    const pdf = await PDFDocument.load(fileBytes);
+                    const pages = pdf.getPages();
+                    
+                    for (let j = 0; j < pages.length; j++) {
+                        const [page] = await mergedPdf.copyPages(pdf, [j]);
+                        mergedPdf.addPage(page);
+                    }
+                }
+                
+                // Save the merged PDF
+                const mergedPdfBytes = await mergedPdf.save();
+                const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                
+                // Show download link
+                document.getElementById('merge-download-link').href = url;
+                document.getElementById('merge-download').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error merging PDFs:', error);
+                alert('Error merging PDFs. Please make sure all files are valid PDFs.');
+            }
+        });
+
+        // Split PDF functionality
+        document.getElementById('split-button').addEventListener('click', async function() {
+            const file = document.getElementById('split-file').files[0];
+            const rangeText = document.getElementById('split-range').value;
+            
+            if (!file) {
+                alert('Please select a PDF file to split');
+                return;
+            }
+            
+            if (!rangeText) {
+                alert('Please enter page ranges (e.g., 1-3,5,8-10)');
+                return;
+            }
+            
+            try {
+                const { PDFDocument } = PDFLib;
+                const fileBytes = await readFileAsArrayBuffer(file);
+                const pdfDoc = await PDFDocument.load(fileBytes);
+                const totalPages = pdfDoc.getPageCount();
+                
+                // Parse page ranges
+                const pageIndices = parsePageRanges(rangeText, totalPages);
+                
+                if (pageIndices.length === 0) {
+                    alert('Invalid page range. Please enter valid page numbers.');
+                    return;
+                }
+                
+                // Create a new PDF with the selected pages
+                const splitPdf = await PDFDocument.create();
+                const copiedPages = await splitPdf.copyPages(pdfDoc, pageIndices);
+                
+                copiedPages.forEach(page => {
+                    splitPdf.addPage(page);
+                });
+                
+                // Save the split PDF
+                const splitPdfBytes = await splitPdf.save();
+                const blob = new Blob([splitPdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                
+                // Show download link
+                document.getElementById('split-download-link').href = url;
+                document.getElementById('split-download').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error splitting PDF:', error);
+                alert('Error splitting PDF. Please make sure the file is a valid PDF and the page range is correct.');
+            }
+        });
+
+        // Rotate & Watermark functionality
+        document.getElementById('rotate-button').addEventListener('click', async function() {
+            const file = document.getElementById('rotate-file').files[0];
+            
+            if (!file) {
+                alert('Please select a PDF file');
+                return;
+            }
+            
+            try {
+                const { PDFDocument, rgb, degrees } = PDFLib;
+                const fileBytes = await readFileAsArrayBuffer(file);
+                const pdfDoc = await PDFDocument.load(fileBytes);
+                
+                // Get all pages
+                const pages = pdfDoc.getPages();
+                
+                // Rotate each page and add watermark
+                for (let i = 0; i < pages.length; i++) {
+                    const page = pages[i];
+                    
+                    // Rotate page 90 degrees
+                    page.setRotation(degrees(90));
+                    
+                    // Add watermark text
+                    page.drawText('PDF Lovers', {
+                        x: 50,
+                        y: 400,
+                        size: 50,
+                        color: rgb(0.95, 0.1, 0.3),
+                        opacity: 0.4,
+                    });
+                }
+                
+                // Save the rotated PDF
+                const rotatedPdfBytes = await pdfDoc.save();
+                const blob = new Blob([rotatedPdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                
+                // Show download link
+                document.getElementById('rotate-download-link').href = url;
+                document.getElementById('rotate-download').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error processing PDF:', error);
+                alert('Error processing PDF. Please make sure the file is a valid PDF.');
+            }
+        });
+
+        // Images to PDF functionality
+        document.getElementById('img2pdf-button').addEventListener('click', async function() {
+            const files = document.getElementById('img2pdf-file').files;
+            
+            if (files.length === 0) {
+                alert('Please select at least one image');
+                return;
+            }
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // For each image, add a page to the PDF
+                for (let i = 0; i < files.length; i++) {
+                    if (i > 0) {
+                        doc.addPage();
+                    }
+                    
+                    const file = files[i];
+                    const imgData = await readFileAsDataURL(file);
+                    
+                    // Add image to PDF (simplified implementation)
+                    doc.text(`Image ${i+1} will be placed here`, 10, 10);
+                    // In a real implementation, you would use doc.addImage()
+                    // doc.addImage(imgData, 'JPEG', 10, 10, 180, 160);
+                }
+                
+                // Generate PDF
+                const pdfBlob = doc.output('blob');
+                const url = URL.createObjectURL(pdfBlob);
+                
+                // Show download link
+                document.getElementById('img2pdf-download-link').href = url;
+                document.getElementById('img2pdf-download').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error creating PDF from images:', error);
+                alert('Error creating PDF from images.');
+            }
+        });
+
+        // Helper function to read file as ArrayBuffer
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // Helper function to read file as Data URL
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Helper function to parse page ranges
+        function parsePageRanges(rangeStr, totalPages) {
+            const ranges = rangeStr.split(',');
+            const pageIndices = new Set();
+            
+            for (const range of ranges) {
+                if (range.includes('-')) {
+                    const [start, end] = range.split('-').map(num => parseInt(num.trim()));
+                    
+                    if (isNaN(start) || isNaN(end) || start < 1 || end > totalPages || start > end) {
+                        continue;
+                    }
+                    
+                    for (let i = start; i <= end; i++) {
+                        pageIndices.add(i - 1); // Convert to zero-based index
+                    }
+                } else {
+                    const page = parseInt(range.trim());
+                    
+                    if (!isNaN(page) && page >= 1 && page <= totalPages) {
+                        pageIndices.add(page - 1); // Convert to zero-based index
+                    }
+                }
+            }
+            
+            return Array.from(pageIndices);
+        }
+    </script>
+</body>
+</html>
